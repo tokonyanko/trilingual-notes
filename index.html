@@ -1,0 +1,581 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="theme-color" content="#156082">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="3か国語ノート">
+<title>3か国語ノート｜独・西・葡</title>
+<style>
+:root{
+  --de:#185FA5; --de-bg:#E9F1FA;
+  --es:#993C1D; --es-bg:#FBEDE7;
+  --pt:#0F6E56; --pt-bg:#E6F2ED;
+  --ink:#1c1c1a; --ink-soft:#6b6b66; --ink-faint:#9a9a94;
+  --line:#e6e4de; --line-soft:#efede8;
+  --bg:#faf9f6; --card:#ffffff; --accent:#156082; --accent-bg:#e4eef2;
+  --coral:#e8734a;
+  --radius:14px; --radius-sm:9px;
+  --font:"BIZ UDPGothic","BIZ UDPゴシック","Hiragino Kaku Gothic ProN","Yu Gothic UI","Segoe UI",system-ui,sans-serif;
+  --safe-b:env(safe-area-inset-bottom,0px);
+}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{background:var(--bg);color:var(--ink);font-family:var(--font);font-size:16px;line-height:1.5;-webkit-text-size-adjust:100%}
+body{max-width:640px;margin:0 auto;padding-bottom:calc(72px + var(--safe-b))}
+
+/* ---- Header ---- */
+.app-head{padding:18px 18px 12px;background:linear-gradient(180deg,var(--accent) 0%,#0f4a63 100%);color:#fff;border-radius:0 0 22px 22px;box-shadow:0 2px 12px rgba(21,96,130,0.2)}
+.app-head h1{font-size:19px;font-weight:700;letter-spacing:.02em;display:flex;align-items:center;gap:8px}
+.app-head .sub{font-size:12px;opacity:.85;margin-top:3px}
+.flags-mini{display:flex;gap:5px;margin-top:11px}
+.flag-chip{font-size:11px;background:rgba(255,255,255,.16);padding:3px 9px;border-radius:20px;display:flex;align-items:center;gap:4px;font-weight:500}
+
+/* ---- Stat strip ---- */
+.stat-strip{display:flex;gap:8px;padding:12px 14px 4px}
+.stat{flex:1;background:var(--card);border:1px solid var(--line);border-radius:var(--radius-sm);padding:9px 6px;text-align:center}
+.stat .n{font-size:20px;font-weight:700;color:var(--accent);line-height:1.1}
+.stat .l{font-size:10.5px;color:var(--ink-soft);margin-top:2px}
+
+/* ---- Search + filters ---- */
+.controls{padding:10px 14px 4px}
+.search{width:100%;font-size:15px;padding:11px 14px;border:1px solid var(--line);border-radius:22px;background:var(--card);color:var(--ink);font-family:var(--font)}
+.search:focus{outline:none;border-color:var(--accent)}
+.chips{display:flex;gap:7px;overflow-x:auto;padding:10px 14px 4px;-webkit-overflow-scrolling:touch;scrollbar-width:none}
+.chips::-webkit-scrollbar{display:none}
+.chip{flex:0 0 auto;font-size:13px;padding:6px 14px;border-radius:20px;border:1px solid var(--line);background:var(--card);color:var(--ink-soft);white-space:nowrap;cursor:pointer;font-family:var(--font)}
+.chip.on{background:var(--accent);color:#fff;border-color:var(--accent);font-weight:600}
+
+/* ---- Phrase cards ---- */
+.list{padding:6px 14px}
+.cat-head{display:flex;align-items:center;gap:8px;margin:16px 2px 8px}
+.cat-badge{font-size:11.5px;font-weight:700;padding:3px 11px;border-radius:20px}
+.cat-line{flex:1;height:1px;background:var(--line-soft)}
+
+.pcard{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);margin-bottom:10px;overflow:hidden;transition:box-shadow .15s}
+.pcard.open{box-shadow:0 3px 14px rgba(0,0,0,.06)}
+.pcard-top{padding:13px 15px;cursor:pointer;display:flex;align-items:center;justify-content:space-between;gap:10px}
+.pcard-ja{font-size:15.5px;font-weight:700;color:var(--ink);display:flex;align-items:center;gap:7px;flex-wrap:wrap}
+.note-dot{font-size:10px;font-weight:700;background:#fbe4cf;color:#8a5410;padding:1px 7px;border-radius:10px}
+.chev{color:var(--ink-faint);font-size:13px;flex-shrink:0;transition:transform .2s}
+.pcard.open .chev{transform:rotate(180deg)}
+.pcard-langs{padding:0 15px 6px}
+.lang-line{display:flex;align-items:center;gap:9px;padding:6px 0}
+.lang-line .lc{font-size:11px;font-weight:700;width:20px;flex-shrink:0;text-align:center}
+.lang-line .lt{font-size:15px;font-weight:500;flex:1}
+.lang-line.de .lt,.lang-line.de .lc{color:var(--de)}
+.lang-line.es .lt,.lang-line.es .lc{color:var(--es)}
+.lang-line.pt .lt,.lang-line.pt .lc{color:var(--pt)}
+.play{flex-shrink:0;width:36px;height:36px;border-radius:50%;border:1.5px solid var(--line);background:var(--card);cursor:pointer;font-size:14px;display:flex;align-items:center;justify-content:center;color:var(--ink-soft)}
+.play:active{transform:scale(.92)}
+.lang-line.de .play.on{border-color:var(--de);color:var(--de);background:var(--de-bg)}
+.lang-line.es .play.on{border-color:var(--es);color:var(--es);background:var(--es-bg)}
+.lang-line.pt .play.on{border-color:var(--pt);color:var(--pt);background:var(--pt-bg)}
+
+.pcard-drawer{max-height:0;overflow:hidden;transition:max-height .25s ease}
+.pcard.open .pcard-drawer{max-height:400px}
+.drawer-inner{padding:2px 15px 14px}
+.pnote{font-size:12.5px;line-height:1.6;color:#8a5410;background:#fdf6ec;border:1px solid #f2e4cf;border-radius:var(--radius-sm);padding:9px 12px;margin-bottom:10px}
+.row-acts{display:flex;gap:18px}
+.row-act{font-size:12.5px;color:var(--ink-soft);background:none;border:none;cursor:pointer;display:flex;align-items:center;gap:5px;font-family:var(--font);padding:2px 0}
+.row-act.del:active{color:#d23f3f}
+
+.empty{text-align:center;padding:40px 20px;color:var(--ink-faint);font-size:14px}
+
+/* ---- Tabs / views ---- */
+.view{display:none}.view.on{display:block}
+
+/* ---- Bottom nav ---- */
+.nav{position:fixed;bottom:0;left:0;right:0;max-width:640px;margin:0 auto;background:var(--card);border-top:1px solid var(--line);display:flex;padding-bottom:var(--safe-b);z-index:50}
+.nav-btn{flex:1;border:none;background:none;padding:9px 0 8px;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:2px;color:var(--ink-faint);font-family:var(--font)}
+.nav-btn .ic{font-size:19px;line-height:1}
+.nav-btn .tx{font-size:10.5px;font-weight:600}
+.nav-btn.on{color:var(--accent)}
+
+/* ---- Add form ---- */
+.form-wrap{padding:16px 16px 20px}
+.form-card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:16px}
+.form-card h2{font-size:16px;font-weight:700;margin-bottom:4px}
+.form-card .lead{font-size:12.5px;color:var(--ink-soft);margin-bottom:16px;line-height:1.6}
+.fg{margin-bottom:13px}
+.fg label{display:block;font-size:12px;font-weight:600;color:var(--ink-soft);margin-bottom:5px}
+.fg input,.fg select,.fg textarea{width:100%;font-size:16px;padding:11px 13px;border:1px solid var(--line);border-radius:var(--radius-sm);background:var(--bg);color:var(--ink);font-family:var(--font)}
+.fg input:focus,.fg select:focus,.fg textarea:focus{outline:none;border-color:var(--accent);background:var(--card)}
+.fg.de input{border-left:3px solid var(--de)}
+.fg.es input{border-left:3px solid var(--es)}
+.fg.pt input{border-left:3px solid var(--pt)}
+.fg textarea{resize:vertical;min-height:52px;line-height:1.5}
+.btn-translate{width:100%;padding:12px;background:var(--accent-bg);color:var(--accent);border:1.5px solid var(--accent);border-radius:var(--radius-sm);font-size:14px;font-weight:700;cursor:pointer;font-family:var(--font);margin-bottom:13px}
+.btn-translate:active{opacity:.8}
+.btn-translate:disabled{opacity:.45}
+.btn-primary{width:100%;padding:13px;background:var(--accent);color:#fff;border:none;border-radius:var(--radius-sm);font-size:15px;font-weight:700;cursor:pointer;font-family:var(--font);margin-top:4px}
+.btn-primary:active{opacity:.85}
+.btn-primary:disabled{opacity:.4}
+.btn-ghost{width:100%;padding:12px;background:none;color:var(--ink-soft);border:1px solid var(--line);border-radius:var(--radius-sm);font-size:14px;cursor:pointer;font-family:var(--font);margin-top:9px}
+.tip{font-size:11.5px;color:var(--ink-faint);line-height:1.6;margin-top:13px;padding:11px 13px;background:var(--accent-bg);border-radius:var(--radius-sm)}
+
+/* ---- Flashcards ---- */
+.fc-wrap{padding:16px}
+.fc-intro{text-align:center;padding:10px 6px 4px}
+.fc-intro .t{font-size:17px;font-weight:700;margin-bottom:6px}
+.fc-intro .d{font-size:13px;color:var(--ink-soft);line-height:1.6;margin-bottom:16px}
+.fc-pick{display:flex;flex-direction:column;gap:9px}
+.fc-pick .chip{width:100%;text-align:center;padding:13px;font-size:14px;border-radius:var(--radius-sm)}
+.fc-progress{text-align:center;font-size:12.5px;color:var(--ink-soft);margin-bottom:12px;font-weight:600}
+.fc-card{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:34px 20px;min-height:230px;display:flex;flex-direction:column;justify-content:center;text-align:center;cursor:pointer;box-shadow:0 4px 18px rgba(0,0,0,.05)}
+.fc-q{font-size:27px;font-weight:700;color:var(--ink);line-height:1.3}
+.fc-tap{font-size:12px;color:var(--ink-faint);margin-top:14px}
+.fc-ans{margin-top:8px;display:none}
+.fc-ans .al{display:flex;align-items:center;justify-content:center;gap:10px;font-size:19px;font-weight:600;margin:9px 0}
+.fc-ans .al.de{color:var(--de)}
+.fc-ans .al.es{color:var(--es)}
+.fc-ans .al.pt{color:var(--pt)}
+.fc-mini{width:32px;height:32px;border-radius:50%;border:1.5px solid var(--line);background:var(--card);font-size:12px;cursor:pointer;color:var(--ink-soft);flex-shrink:0}
+.fc-note{font-size:12px;color:#8a5410;background:#fdf6ec;border-radius:var(--radius-sm);padding:8px 12px;margin-top:12px;line-height:1.5}
+.fc-ctrl{display:flex;gap:10px;margin-top:16px}
+.fc-ctrl button{flex:1;padding:13px;border-radius:var(--radius-sm);font-size:14px;font-weight:600;cursor:pointer;font-family:var(--font);border:1px solid var(--line);background:var(--card);color:var(--ink)}
+.fc-ctrl button.go{background:var(--accent);color:#fff;border-color:var(--accent);flex:2}
+
+/* ---- Backup ---- */
+.bk-wrap{padding:16px}
+.bk-card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:16px}
+.bk-card h2{font-size:16px;font-weight:700;margin-bottom:6px}
+.bk-card p{font-size:12.5px;color:var(--ink-soft);line-height:1.7;margin-bottom:13px}
+.bk-card textarea{width:100%;min-height:130px;font-size:11px;font-family:ui-monospace,Menlo,Consolas,monospace;padding:11px;border:1px solid var(--line);border-radius:var(--radius-sm);background:var(--bg);color:var(--ink);line-height:1.5;resize:vertical}
+.bk-btns{display:flex;gap:9px;margin-top:10px}
+.bk-btns button{flex:1;padding:11px;font-size:13px;font-weight:600;border-radius:var(--radius-sm);border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer;font-family:var(--font)}
+.bk-btns button:active{background:var(--bg)}
+
+.toast{position:fixed;left:50%;bottom:calc(84px + var(--safe-b));transform:translateX(-50%) translateY(20px);background:var(--ink);color:#fff;font-size:13px;padding:11px 20px;border-radius:22px;opacity:0;transition:all .25s;z-index:99;pointer-events:none;max-width:88%;text-align:center}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+.status{font-size:12.5px;padding:10px 12px;border-radius:var(--radius-sm);margin-top:10px;line-height:1.6;display:none}
+.status.ok{display:block;background:var(--pt-bg);color:var(--pt)}
+.status.err{display:block;background:var(--es-bg);color:var(--es)}
+</style>
+</head>
+<body>
+
+<header class="app-head">
+  <h1>🗣️ 3か国語ノート</h1>
+  <div class="sub">ドイツ語・スペイン語・ポルトガル語をならべて覚える</div>
+  <div class="flags-mini">
+    <span class="flag-chip">🇩🇪 独</span>
+    <span class="flag-chip">🇪🇸 西</span>
+    <span class="flag-chip">🇵🇹 葡</span>
+  </div>
+</header>
+
+<!-- ===== LIST VIEW ===== -->
+<section id="v-list" class="view on">
+  <div class="stat-strip">
+    <div class="stat"><div class="n" id="s-total">0</div><div class="l">フレーズ</div></div>
+    <div class="stat"><div class="n" id="s-cats">0</div><div class="l">カテゴリー</div></div>
+    <div class="stat"><div class="n" id="s-quiz">0</div><div class="l">練習カード</div></div>
+  </div>
+  <div class="controls">
+    <input class="search" id="search" type="text" placeholder="🔍 日本語・独・西・葡で検索">
+  </div>
+  <div class="chips" id="chips">
+    <button class="chip on" data-cat="all">すべて</button>
+    <button class="chip" data-cat="挨拶">挨拶</button>
+    <button class="chip" data-cat="自己紹介">自己紹介</button>
+    <button class="chip" data-cat="食べ物・飲み物">食・飲</button>
+    <button class="chip" data-cat="場所">場所</button>
+    <button class="chip" data-cat="数字">数字</button>
+    <button class="chip" data-cat="その他">その他</button>
+  </div>
+  <div class="list" id="list"></div>
+</section>
+
+<!-- ===== ADD VIEW ===== -->
+<section id="v-add" class="view">
+  <div class="form-wrap">
+    <div class="form-card">
+      <h2 id="form-title">単語・フレーズを追加</h2>
+      <p class="lead">日本語と3か国語を入力して保存します。男女で形が変わる語や発音の注意点は「メモ」に残せます。</p>
+      <div class="fg">
+        <label>カテゴリー</label>
+        <select id="in-cat">
+          <option>挨拶</option><option>自己紹介</option><option>食べ物・飲み物</option><option>場所</option><option>数字</option><option>その他</option>
+        </select>
+      </div>
+      <div class="fg">
+        <label>🇯🇵 日本語</label>
+        <input id="in-ja" placeholder="例：おつかれさまです" autocomplete="off">
+      </div>
+      <button class="btn-translate" id="tr-btn" onclick="doTranslate()">🌐 Google翻訳で3か国語に変換</button>
+      <div id="tr-status" class="status" style="margin:0 0 13px"></div>
+      <div class="fg de">
+        <label>🇩🇪 ドイツ語</label>
+        <input id="in-de" placeholder="Deutsch" autocomplete="off">
+      </div>
+      <div class="fg es">
+        <label>🇪🇸 スペイン語</label>
+        <input id="in-es" placeholder="Español" autocomplete="off">
+      </div>
+      <div class="fg pt">
+        <label>🇵🇹 ポルトガル語</label>
+        <input id="in-pt" placeholder="Português" autocomplete="off">
+      </div>
+      <div class="fg">
+        <label>📝 メモ（任意）</label>
+        <textarea id="in-note" placeholder="例：女性が言う場合は Obrigada"></textarea>
+      </div>
+      <button class="btn-primary" id="save-btn" onclick="saveRow()">保存する</button>
+      <button class="btn-ghost" id="cancel-btn" onclick="cancelEdit()" style="display:none">編集をやめる</button>
+      <div class="tip">💡 Google翻訳の結果は自動で3つの欄に入ります。保存前に必ず内容を確認してください。男女形の使い分けや丁寧度など、より正確な翻訳と注記が欲しいときはClaudeのチャットで聞くのがおすすめです。</div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== FLASHCARD VIEW ===== -->
+<section id="v-quiz" class="view">
+  <div class="fc-wrap">
+    <div id="fc-intro">
+      <div class="fc-intro">
+        <div class="t">🎴 フラッシュカード</div>
+        <div class="d">日本語を見て3か国語を思い出す練習です。カードをタップすると答えが出ます。</div>
+      </div>
+      <div class="fc-pick">
+        <button class="chip on" onclick="startQuiz('all')">すべてのカテゴリーで始める</button>
+        <button class="chip" onclick="startQuiz('挨拶')">挨拶だけ</button>
+        <button class="chip" onclick="startQuiz('食べ物・飲み物')">食・飲だけ</button>
+        <button class="chip" onclick="startQuiz('場所')">場所だけ</button>
+        <button class="chip" onclick="startQuiz('数字')">数字だけ</button>
+      </div>
+    </div>
+    <div id="fc-game" style="display:none">
+      <div class="fc-progress" id="fc-progress"></div>
+      <div class="fc-card" onclick="flipCard()">
+        <div class="fc-q" id="fc-q"></div>
+        <div class="fc-tap" id="fc-tap">タップして答えを見る</div>
+        <div class="fc-ans" id="fc-ans"></div>
+      </div>
+      <div class="fc-ctrl">
+        <button onclick="endQuiz()">終了</button>
+        <button class="go" onclick="nextCard()">次のカード →</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== BACKUP VIEW ===== -->
+<section id="v-backup" class="view">
+  <div class="bk-wrap">
+    <div class="bk-card">
+      <h2>💾 バックアップ</h2>
+      <p>データはこのスマホ（このブラウザ）の中だけに保存されます。機種変更やアプリの削除に備えて、ときどき下のテキストをコピーしてメモアプリなどに保存しておくと安心です。別の端末で貼り付ければ、そのまま引き継げます。</p>
+      <textarea id="bk-text" placeholder="ここに保存しておいたデータを貼り付けて「復元する」を押すと、引き継げます"></textarea>
+      <div class="bk-btns">
+        <button onclick="exportData()">📤 書き出す</button>
+        <button onclick="copyData()">📋 コピー</button>
+        <button onclick="importData()">📥 復元する</button>
+      </div>
+      <div id="bk-status" class="status"></div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== BOTTOM NAV ===== -->
+<nav class="nav">
+  <button class="nav-btn on" data-v="list" onclick="switchView('list',this)"><span class="ic">📖</span><span class="tx">リスト</span></button>
+  <button class="nav-btn" data-v="add" onclick="switchView('add',this)"><span class="ic">➕</span><span class="tx">追加</span></button>
+  <button class="nav-btn" data-v="quiz" onclick="switchView('quiz',this)"><span class="ic">🎴</span><span class="tx">練習</span></button>
+  <button class="nav-btn" data-v="backup" onclick="switchView('backup',this)"><span class="ic">💾</span><span class="tx">保存</span></button>
+</nav>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const STORAGE_KEY='trilingual_phrases_v1';
+const QUIZ_KEY='trilingual_quiz_count';
+const CAT_COLORS={
+  '挨拶':'background:#E9F1FA;color:#185FA5',
+  '自己紹介':'background:#EEEDFE;color:#534AB7',
+  '食べ物・飲み物':'background:#E7F1DC;color:#3B6D11',
+  '場所':'background:#FBEEDA;color:#854F0B',
+  '数字':'background:#FBEDE7;color:#993C1D',
+  'その他':'background:#F1EFE8;color:#5F5E5A'
+};
+const CAT_ORDER=['挨拶','自己紹介','食べ物・飲み物','場所','数字','その他'];
+
+const DEFAULT_DATA=[
+  {cat:'挨拶',ja:'おはようございます',de:'Guten Morgen',es:'Buenos días',pt:'Bom dia',note:''},
+  {cat:'挨拶',ja:'こんにちは',de:'Guten Tag',es:'Buenas tardes',pt:'Boa tarde',note:'スペイン語 Hola はより口語的で一日中使えます'},
+  {cat:'挨拶',ja:'こんばんは',de:'Guten Abend',es:'Buenas noches',pt:'Boa noite',note:'西・葡では「おやすみなさい」も同じ表現です'},
+  {cat:'挨拶',ja:'ありがとう',de:'Danke',es:'Gracias',pt:'Obrigado',note:'ポルトガル語は話し手が女性なら Obrigada'},
+  {cat:'挨拶',ja:'どういたしまして',de:'Bitte',es:'De nada',pt:'De nada',note:'ドイツ語 Bitte は「どうぞ」の意味もあります'},
+  {cat:'挨拶',ja:'さようなら',de:'Auf Wiedersehen',es:'Adiós',pt:'Adeus',note:'カジュアルには Tschüss(独)／Chau(西)／Tchau(葡)'},
+  {cat:'挨拶',ja:'はじめまして',de:'Schön, Sie kennenzulernen',es:'Mucho gusto',pt:'Prazer em conhecê-lo',note:'葡は相手が女性なら conhecê-la。Prazer だけでもOK'},
+  {cat:'自己紹介',ja:'私は〇〇です',de:'Ich bin 〇〇',es:'Soy 〇〇',pt:'Eu sou 〇〇',note:''},
+  {cat:'自己紹介',ja:'私の名前は〇〇です',de:'Mein Name ist 〇〇',es:'Me llamo 〇〇',pt:'Meu nome é 〇〇',note:'西 Me llamo は直訳で「自分を〇〇と呼ぶ」'},
+  {cat:'自己紹介',ja:'日本から来ました',de:'Ich komme aus Japan',es:'Vengo de Japón',pt:'Venho do Japão',note:'口語では Soy de Japón(西)／Sou do Japão(葡) が自然'},
+  {cat:'食べ物・飲み物',ja:'おいしい',de:'Lecker',es:'Delicioso',pt:'Delicioso',note:'西・葡は対象が女性名詞なら Deliciosa。口語は Rico(西)／Gostoso(葡)'},
+  {cat:'食べ物・飲み物',ja:'お水',de:'Wasser',es:'Agua',pt:'Água',note:'ドイツでは炭酸入り(mit Gas)か無し(still)か聞かれます'},
+  {cat:'食べ物・飲み物',ja:'コーヒー',de:'Kaffee',es:'Café',pt:'Café',note:''},
+  {cat:'食べ物・飲み物',ja:'パン',de:'Brot',es:'Pan',pt:'Pão',note:'葡 Pão の ão は鼻母音で「パゥン」に近い音'},
+  {cat:'食べ物・飲み物',ja:'ビール',de:'Bier',es:'Cerveza',pt:'Cerveja',note:'西 z と葡 j のスペルの違いに注意'},
+  {cat:'場所',ja:'公園',de:'Park',es:'Parque',pt:'Parque',note:''},
+  {cat:'場所',ja:'駅',de:'Bahnhof',es:'Estación',pt:'Estação',note:'葡 ção = 西 ción の対応は多くの単語で成立'},
+  {cat:'場所',ja:'病院',de:'Krankenhaus',es:'Hospital',pt:'Hospital',note:'独は Kranken(病人)+Haus(家) の複合語'},
+  {cat:'場所',ja:'ホテル',de:'Hotel',es:'Hotel',pt:'Hotel',note:''},
+  {cat:'場所',ja:'トイレ',de:'Toilette',es:'Baño',pt:'Banheiro',note:'スペインでは Servicio、ポルトガルでは Casa de banho とも'},
+  {cat:'数字',ja:'一（1）',de:'Eins',es:'Uno',pt:'Um',note:''},
+  {cat:'数字',ja:'二（2）',de:'Zwei',es:'Dos',pt:'Dois',note:'葡は女性形 Duas もあります'},
+  {cat:'数字',ja:'三（3）',de:'Drei',es:'Tres',pt:'Três',note:''},
+  {cat:'数字',ja:'十（10）',de:'Zehn',es:'Diez',pt:'Dez',note:''},
+  {cat:'数字',ja:'百（100）',de:'Hundert',es:'Cien',pt:'Cem',note:''},
+  {cat:'その他',ja:'はい',de:'Ja',es:'Sí',pt:'Sim',note:''},
+  {cat:'その他',ja:'いいえ',de:'Nein',es:'No',pt:'Não',note:''},
+  {cat:'その他',ja:'わかりません',de:'Ich verstehe nicht',es:'No entiendo',pt:'Não entendo',note:''},
+  {cat:'その他',ja:'〇〇はどこですか？',de:'Wo ist 〇〇?',es:'¿Dónde está 〇〇?',pt:'Onde fica 〇〇?',note:'西は文頭に逆さの疑問符 ¿ が付きます'},
+  {cat:'その他',ja:'いくらですか？',de:'Wie viel kostet das?',es:'¿Cuánto cuesta?',pt:'Quanto custa?',note:''},
+];
+
+function loadData(){
+  try{const s=localStorage.getItem(STORAGE_KEY);if(s){return JSON.parse(s).map(r=>({note:'',...r}));}}catch(e){}
+  return JSON.parse(JSON.stringify(DEFAULT_DATA));
+}
+function saveData(){try{localStorage.setItem(STORAGE_KEY,JSON.stringify(data));}catch(e){}}
+function getQuizCount(){try{return parseInt(localStorage.getItem(QUIZ_KEY)||'0');}catch(e){return 0;}}
+function addQuizCount(){try{localStorage.setItem(QUIZ_KEY,String(getQuizCount()+1));}catch(e){}}
+
+let data=loadData();
+let activeCat='all';
+let openIdx=-1;
+let editIdx=-1;
+let searchQ='';
+
+function esc(s){return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');}
+function escJs(s){return String(s==null?'':s).replace(/\\/g,'\\\\').replace(/'/g,"\\'").replace(/"/g,'\\"').replace(/\n/g,' ');}
+
+function toast(msg){
+  const t=document.getElementById('toast');
+  t.textContent=msg;t.classList.add('show');
+  clearTimeout(t._t);t._t=setTimeout(()=>t.classList.remove('show'),1900);
+}
+
+/* ---- View switching ---- */
+function switchView(v,btn){
+  document.querySelectorAll('.view').forEach(x=>x.classList.remove('on'));
+  document.querySelectorAll('.nav-btn').forEach(x=>x.classList.remove('on'));
+  document.getElementById('v-'+v).classList.add('on');
+  if(btn)btn.classList.add('on');
+  else document.querySelector('.nav-btn[data-v="'+v+'"]').classList.add('on');
+  window.scrollTo(0,0);
+}
+
+/* ---- Chips ---- */
+document.getElementById('chips').addEventListener('click',e=>{
+  const b=e.target.closest('.chip');if(!b)return;
+  activeCat=b.dataset.cat;openIdx=-1;
+  document.querySelectorAll('#chips .chip').forEach(c=>c.classList.remove('on'));
+  b.classList.add('on');render();
+});
+document.getElementById('search').addEventListener('input',e=>{searchQ=e.target.value.toLowerCase();openIdx=-1;render();});
+
+/* ---- Render list ---- */
+function render(){
+  const filtered=data.filter(r=>{
+    const mc=activeCat==='all'||r.cat===activeCat;
+    const mq=!searchQ||[r.ja,r.de,r.es,r.pt].some(v=>(v||'').toLowerCase().includes(searchQ));
+    return mc&&mq;
+  });
+  const el=document.getElementById('list');
+  document.getElementById('s-total').textContent=data.length;
+  document.getElementById('s-cats').textContent=[...new Set(data.map(r=>r.cat))].length;
+  document.getElementById('s-quiz').textContent=getQuizCount();
+  if(!filtered.length){el.innerHTML='<div class="empty">見つかりませんでした。<br>「追加」から新しい単語を登録できます。</div>';return;}
+  const cats=CAT_ORDER.filter(c=>filtered.some(r=>r.cat===c));
+  let html='';
+  cats.forEach(cat=>{
+    html+=`<div class="cat-head"><span class="cat-badge" style="${CAT_COLORS[cat]||''}">${esc(cat)}</span><span class="cat-line"></span></div>`;
+    filtered.filter(r=>r.cat===cat).forEach(r=>{
+      const gi=data.indexOf(r);
+      const open=openIdx===gi;
+      html+=`<div class="pcard ${open?'open':''}">
+        <div class="pcard-top" onclick="toggleRow(${gi})">
+          <span class="pcard-ja">${esc(r.ja)}${r.note?'<span class="note-dot">メモ</span>':''}</span>
+          <span class="chev">▼</span>
+        </div>
+        <div class="pcard-langs">
+          <div class="lang-line de"><span class="lc">DE</span><span class="lt">${esc(r.de)}</span><button class="play" onclick="event.stopPropagation();speak('${escJs(r.de)}','de-DE',this)">🔊</button></div>
+          <div class="lang-line es"><span class="lc">ES</span><span class="lt">${esc(r.es)}</span><button class="play" onclick="event.stopPropagation();speak('${escJs(r.es)}','es-ES',this)">🔊</button></div>
+          <div class="lang-line pt"><span class="lc">PT</span><span class="lt">${esc(r.pt)}</span><button class="play" onclick="event.stopPropagation();speak('${escJs(r.pt)}','pt-PT',this)">🔊</button></div>
+        </div>
+        <div class="pcard-drawer"><div class="drawer-inner">
+          ${r.note?`<div class="pnote">📝 ${esc(r.note)}</div>`:''}
+          <div class="row-acts">
+            <button class="row-act" onclick="editRow(${gi})">✏️ 編集</button>
+            <button class="row-act del" onclick="delRow(${gi})">🗑️ 削除</button>
+          </div>
+        </div></div>
+      </div>`;
+    });
+  });
+  el.innerHTML=html;
+}
+function toggleRow(gi){openIdx=openIdx===gi?-1:gi;render();}
+
+/* ---- Speech ---- */
+let voicesReady=false;
+function loadVoices(){if(window.speechSynthesis){window.speechSynthesis.getVoices();voicesReady=true;}}
+if(window.speechSynthesis){loadVoices();window.speechSynthesis.onvoiceschanged=loadVoices;}
+function speak(text,lang,btn){
+  if(!window.speechSynthesis){toast('この端末は音声読み上げに対応していません');return;}
+  window.speechSynthesis.cancel();
+  document.querySelectorAll('.play.on,.fc-mini.on').forEach(b=>b.classList.remove('on'));
+  const u=new SpeechSynthesisUtterance(text);
+  u.lang=lang;u.rate=0.85;
+  const voices=window.speechSynthesis.getVoices();
+  const base=lang.split('-')[0];
+  const v=voices.find(x=>x.lang.replace('_','-')===lang)||voices.find(x=>x.lang.startsWith(base));
+  if(v)u.voice=v;
+  if(btn){u.onstart=()=>btn.classList.add('on');u.onend=()=>btn.classList.remove('on');u.onerror=()=>btn.classList.remove('on');}
+  window.speechSynthesis.speak(u);
+}
+
+/* ---- Add / edit ---- */
+function saveRow(){
+  const ja=document.getElementById('in-ja').value.trim();
+  const de=document.getElementById('in-de').value.trim();
+  const es=document.getElementById('in-es').value.trim();
+  const pt=document.getElementById('in-pt').value.trim();
+  const note=document.getElementById('in-note').value.trim();
+  const cat=document.getElementById('in-cat').value;
+  if(!ja||!de||!es||!pt){toast('日本語と3か国語をすべて入力してください');return;}
+  if(editIdx>=0){data[editIdx]={cat,ja,de,es,pt,note};toast('「'+ja+'」を更新しました');}
+  else{data.push({cat,ja,de,es,pt,note});toast('「'+ja+'」を保存しました');}
+  saveData();resetForm();render();switchView('list');
+}
+function editRow(gi){
+  const r=data[gi];editIdx=gi;
+  document.getElementById('in-cat').value=r.cat;
+  document.getElementById('in-ja').value=r.ja;
+  document.getElementById('in-de').value=r.de;
+  document.getElementById('in-es').value=r.es;
+  document.getElementById('in-pt').value=r.pt;
+  document.getElementById('in-note').value=r.note||'';
+  document.getElementById('form-title').textContent='「'+r.ja+'」を編集';
+  document.getElementById('save-btn').textContent='更新する';
+  document.getElementById('cancel-btn').style.display='block';
+  switchView('add');
+}
+function cancelEdit(){resetForm();switchView('list');}
+function resetForm(){
+  editIdx=-1;
+  ['in-ja','in-de','in-es','in-pt','in-note'].forEach(id=>document.getElementById(id).value='');
+  document.getElementById('form-title').textContent='単語・フレーズを追加';
+  document.getElementById('save-btn').textContent='保存する';
+  document.getElementById('cancel-btn').style.display='none';
+}
+function delRow(gi){
+  if(confirm('「'+data[gi].ja+'」を削除しますか？')){data.splice(gi,1);openIdx=-1;saveData();render();toast('削除しました');}
+}
+
+/* ---- Flashcards ---- */
+let deck=[],di=0,flipped=false;
+function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
+function startQuiz(cat){
+  deck=shuffle(data.filter(r=>cat==='all'||r.cat===cat).slice());
+  if(!deck.length){toast('このカテゴリーにはカードがありません');return;}
+  di=0;
+  document.getElementById('fc-intro').style.display='none';
+  document.getElementById('fc-game').style.display='block';
+  showCard();
+}
+function showCard(){
+  flipped=false;const r=deck[di];
+  document.getElementById('fc-q').textContent=r.ja;
+  document.getElementById('fc-tap').style.display='block';
+  document.getElementById('fc-ans').style.display='none';
+  document.getElementById('fc-progress').textContent='カード '+(di+1)+' / '+deck.length;
+}
+function flipCard(){
+  if(flipped)return;flipped=true;addQuizCount();
+  const r=deck[di];
+  document.getElementById('fc-tap').style.display='none';
+  document.getElementById('fc-ans').innerHTML=
+    `<div class="al de">🇩🇪 ${esc(r.de)} <button class="fc-mini" onclick="event.stopPropagation();speak('${escJs(r.de)}','de-DE',this)">🔊</button></div>`+
+    `<div class="al es">🇪🇸 ${esc(r.es)} <button class="fc-mini" onclick="event.stopPropagation();speak('${escJs(r.es)}','es-ES',this)">🔊</button></div>`+
+    `<div class="al pt">🇵🇹 ${esc(r.pt)} <button class="fc-mini" onclick="event.stopPropagation();speak('${escJs(r.pt)}','pt-PT',this)">🔊</button></div>`+
+    (r.note?`<div class="fc-note">📝 ${esc(r.note)}</div>`:'');
+  document.getElementById('fc-ans').style.display='block';
+  document.getElementById('s-quiz').textContent=getQuizCount();
+}
+function nextCard(){di=(di+1)%deck.length;if(di===0)deck=shuffle(deck);showCard();}
+function endQuiz(){
+  document.getElementById('fc-intro').style.display='block';
+  document.getElementById('fc-game').style.display='none';
+  render();
+}
+
+/* ---- Google Translate ---- */
+async function gTranslate(text,tl){
+  const url='https://translate.googleapis.com/translate_a/single?client=gtx&sl=ja&tl='+encodeURIComponent(tl)+'&dt=t&q='+encodeURIComponent(text);
+  const res=await fetch(url);
+  if(!res.ok)throw new Error('HTTP '+res.status);
+  const d=await res.json();
+  return ((d&&d[0])||[]).map(x=>x&&x[0]?x[0]:'').join('').trim();
+}
+async function doTranslate(){
+  const ja=document.getElementById('in-ja').value.trim();
+  if(!ja){toast('先に日本語を入力してください');return;}
+  const btn=document.getElementById('tr-btn');
+  btn.disabled=true;btn.textContent='翻訳中...';
+  trStatus('','');
+  try{
+    const [de,es,pt]=await Promise.all([
+      gTranslate(ja,'de'),
+      gTranslate(ja,'es'),
+      gTranslate(ja,'pt-PT')
+    ]);
+    if(!de&&!es&&!pt)throw new Error('empty');
+    document.getElementById('in-de').value=de;
+    document.getElementById('in-es').value=es;
+    document.getElementById('in-pt').value=pt;
+    const dup=data.find(r=>r.ja===ja);
+    if(dup&&editIdx<0){trStatus('err','「'+ja+'」はすでに登録されています。保存すると重複します。');}
+    else{trStatus('ok','翻訳しました。内容を確認して「保存する」を押してください。');}
+  }catch(e){
+    trStatus('err','翻訳サービスに接続できませんでした。電波状況を確認するか、手動で入力してください。');
+  }
+  btn.disabled=false;btn.textContent='🌐 Google翻訳で3か国語に変換';
+}
+function trStatus(type,msg){
+  const el=document.getElementById('tr-status');
+  el.className='status '+(type||'');
+  el.textContent=msg;
+  el.style.display=msg?'block':'none';
+}
+
+/* ---- Backup ---- */
+function exportData(){
+  document.getElementById('bk-text').value=JSON.stringify(data);
+  bkStatus('ok','書き出しました。テキストを選択してコピーし、メモアプリなどに保存してください。');
+}
+function copyData(){
+  const t=JSON.stringify(data);
+  document.getElementById('bk-text').value=t;
+  if(navigator.clipboard){navigator.clipboard.writeText(t).then(()=>bkStatus('ok','クリップボードにコピーしました。')).catch(()=>bkStatus('ok','書き出しました。手動でコピーしてください。'));}
+  else bkStatus('ok','書き出しました。手動でコピーしてください。');
+}
+function importData(){
+  const t=document.getElementById('bk-text').value.trim();
+  if(!t){bkStatus('err','復元するデータを貼り付けてください。');return;}
+  try{
+    const d=JSON.parse(t);
+    if(!Array.isArray(d)||!d.every(r=>r.ja&&r.de&&r.es&&r.pt))throw 0;
+    if(confirm(d.length+'件のデータで今のリストを置き換えます。よろしいですか？')){
+      data=d.map(r=>({note:'',cat:'その他',...r}));saveData();render();
+      bkStatus('ok',d.length+'件を復元しました。');
+    }
+  }catch(e){bkStatus('err','データの形式が正しくありません。「書き出す」で出したものを貼り付けてください。');}
+}
+function bkStatus(type,msg){const el=document.getElementById('bk-status');el.className='status '+type;el.textContent=msg;}
+
+render();
+</script>
+</body>
+</html>
